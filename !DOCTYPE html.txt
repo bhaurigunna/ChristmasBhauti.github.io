@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>The Bhauti Christmas 2025</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html, body {
+margin:0; padding:0;
+width:100%; height:100%;
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(180deg, #c8102e, #006400);
+color:white;
+overflow-x:hidden;
+touch-action: manipulation;
+}
+header { padding:20px; }
+h1 { font-size:2em; margin:0; }
+.countdown { font-size:1.2em; margin-top:5px; }
+section {
+background: rgba(255,255,255,0.1);
+margin:10px;
+border-radius:15px;
+padding:15px;
+}
+input, button, textarea { border-radius:10px; border:none; padding:8px; margin:5px; width:90%; max-width:300px; }
+button { background: gold; color:#333; font-weight:bold; cursor:pointer; }
+.draw-board { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px; }
+.card { background: rgba(255,255,255,0.2); border-radius:10px; padding:10px; width:140px; min-height:60px; cursor:pointer; }
+.profile-box { background: rgba(255,255,255,0.15); border-radius:10px; padding:8px; margin:5px; display:inline-block; vertical-align:top; width:160px;}
+.snowflake {
+position: fixed;
+top: -10px;
+color: white;
+user-select: none;
+pointer-events: none;
+font-size: 1em;
+z-index: 9999;
+animation-name: fall;
+animation-timing-function: linear;
+animation-iteration-count: infinite;
+}
+@keyframes fall { 0% {transform:translateY(-10px);} 100% {transform:translateY(110vh);} }
+audio { display:none; }
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 The Bhauti Christmas 2025 🎁</h1>
+<div class="countdown" id="countdown"></div>
+</header>
+
+<section>
+<h2>👨‍👩‍👧‍👦 Family Profiles</h2>
+<div id="profiles"></div>
+</section>
+
+<section>
+<h2>🎁 Main Gift Draw</h2>
+<p>Click a card to pick it — only one return allowed!</p>
+<div id="draw-board" class="draw-board"></div>
+<button id="return-btn" disabled>Return Last Pick</button>
+</section>
+
+<section>
+<h2>👀 Profile Submitted Gifts</h2>
+<div id="submitted-gifts"></div>
+</section>
+
+<section>
+<h2>🎉 Boxing Day Reveal</h2>
+<button id="reveal-btn">Unlock Reveal</button>
+<div id="reveal-board" class="draw-board"></div>
+</section>
+
+<audio id="bg-music" loop autoplay>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Countdown
+function updateCountdown() {
+const christmas = new Date('December 25, 2025 00:00:00').getTime();
+const now = new Date().getTime();
+const diff = christmas - now;
+const days = Math.floor(diff / (1000*60*60*24));
+const hours = Math.floor((diff % (1000*60*60*24))/(1000*60*60));
+const mins = Math.floor((diff % (1000*60*60))/(1000*60));
+const secs = Math.floor((diff % (1000*60))/1000);
+document.getElementById("countdown").innerHTML = `${days}d ${hours}h ${mins}m ${secs}s until Christmas 🎅`;
+}
+setInterval(updateCountdown,1000);
+
+// Snow
+for(let i=0;i<50;i++){
+let snow = document.createElement("div");
+snow.className="snowflake";
+snow.style.left=Math.random()*100+"vw";
+snow.style.animationDuration=(5+Math.random()*5)+"s";
+snow.style.fontSize=(10+Math.random()*20)+"px";
+snow.innerHTML="❄";
+document.body.appendChild(snow);
+}
+
+// Profiles
+const members = ["Mama","Daddy","Christian","Ano"];
+const profilesDiv = document.getElementById("profiles");
+const submittedDiv = document.getElementById("submitted-gifts");
+
+members.forEach(name=>{
+const div=document.createElement("div");
+div.className="profile-box";
+div.innerHTML=`
+<h3>${name}</h3>
+<input id="${name}-code" placeholder="Code Name"><br>
+<textarea id="${name}-gifts" placeholder="Enter 3 gifts, comma-separated"></textarea><br>
+<button onclick="submitGifts('${name}')">Submit Gifts</button>
+`;
+profilesDiv.appendChild(div);
+});
+
+// Main Draw
+const drawBoard = document.getElementById("draw-board");
+const revealBoard = document.getElementById("reveal-board");
+let drawCards=[];
+let lastPick=null;
+
+function renderBoard(){
+drawBoard.innerHTML="";
+drawCards.forEach((c,i)=>{
+if(!c.picked){
+const d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<b>${c.code}</b><br>${c.gift}`;
+d.onclick=()=>pickCard(i);
+drawBoard.appendChild(d);
+}
+});
+renderSubmitted();
+}
+
+function renderSubmitted(){
+submittedDiv.innerHTML="";
+members.forEach(m=>{
+const div=document.createElement("div");
+div.className="profile-box";
+const cards = drawCards.filter(c=>c.owner===m);
+div.innerHTML=`<h4>${m}</h4>${cards.map(c=>c.gift).join("<br>")}`;
+submittedDiv.appendChild(div);
+});
+}
+
+function submitGifts(name){
+const code = document.getElementById(`${name}-code`).value.trim();
+const gifts = document.getElementById(`${name}-gifts`).value.split(",");
+if(!code || gifts.length<1) return alert("Enter code & at least 1 gift");
+gifts.forEach(g=>{
+drawCards.push({owner:name,code:code,gift:g.trim(),picked:false});
+});
+renderBoard();
+alert(`${name}'s gifts added!`);
+}
+
+function pickCard(index){
+drawCards[index].picked=true;
+lastPick=index;
+document.getElementById("return-btn").disabled=false;
+renderBoard();
+}
+
+document.getElementById("return-btn").onclick=function(){
+if(lastPick!==null){
+drawCards[lastPick].picked=false;
+lastPick=null;
+this.disabled=true;
+renderBoard();
+}
+}
+
+// Reveal
+document.getElementById("reveal-btn").onclick=function(){
+revealBoard.innerHTML="";
+drawCards.forEach(c=>{
+const d=document.createElement("div");
+d.className="card";
+d.innerHTML=`<b>${c.code}</b><br>${c.gift}<br><i>${c.owner}</i>`;
+revealBoard.appendChild(d);
+});
+}
+</script>
+</body>
+</html>
